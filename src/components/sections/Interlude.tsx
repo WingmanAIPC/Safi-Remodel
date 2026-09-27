@@ -61,9 +61,15 @@ export function Interlude() {
   }
 
   return (
-    <section ref={ref} aria-label="Discover something new" className="relative h-[calc(140vh+100svh)] bg-white lg:h-[200vh]">
-      <div className="sticky top-0 h-[140vh] overflow-hidden lg:h-screen">
-        <div className="absolute inset-x-0 top-0 h-svh lg:h-full">
+    // The sticky box is taller than the screen so Safari leaves the status bar translucent.
+    // That extra height hangs above the video, over the previous section, so it never shows up as a blank gap underneath.
+    <section
+      ref={ref}
+      aria-label="Discover something new"
+      className="relative -mt-[calc(140vh-100svh)] h-[calc(140vh+100svh)] lg:mt-0 lg:h-[200vh]"
+    >
+      <div className="pointer-events-none sticky top-[calc(100svh-140vh)] h-[140vh] lg:pointer-events-auto lg:top-0 lg:h-screen">
+        <div className="pointer-events-auto absolute inset-x-0 bottom-0 h-svh lg:inset-0 lg:h-full">
         <motion.div className="absolute inset-0 overflow-hidden bg-teal" style={{ clipPath }}>
           <motion.div className="absolute inset-0 bg-teal" style={{ scale: videoScale }}>
             <LazyVideo
