@@ -56,6 +56,9 @@ export function Nav() {
           hidden && !open ? "-translate-y-[130%]" : "translate-y-0"
         }`}
       >
+        {/* Safari 26 paints its status bar with a solid color sampled once from the fixed element at the top edge.
+            A backdrop filter there opts out, leaving the bar translucent so the page shows through as it scrolls. */}
+        <span aria-hidden className="pointer-events-none absolute inset-x-0 top-0 h-4 backdrop-blur-[0.5px]" />
         <div
           className={`mx-auto flex w-full min-w-0 items-center justify-between gap-3 text-white transition-[max-width,margin,padding,background-color,border-radius,box-shadow] duration-700 ease-[var(--ease-out-expo)] ${
             scrolled || open
