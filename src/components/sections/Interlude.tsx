@@ -63,6 +63,7 @@ export function Interlude() {
   return (
     <section ref={ref} aria-label="Discover something new" className="relative h-[calc(140vh+100svh)] bg-white lg:h-[200vh]">
       <div className="sticky top-0 h-[140vh] overflow-hidden lg:h-screen">
+        <div className="absolute inset-x-0 top-0 h-svh lg:h-full">
         <motion.div className="absolute inset-0 overflow-hidden bg-teal" style={{ clipPath }}>
           <motion.div className="absolute inset-0 bg-teal" style={{ scale: videoScale }}>
             <LazyVideo
@@ -71,7 +72,7 @@ export function Interlude() {
               className="size-full object-cover mix-blend-screen"
             />
           </motion.div>
-          <div className="absolute inset-0 grid place-items-center bg-[radial-gradient(ellipse_60%_50%_at_center,rgb(7_72_75/0.7),transparent)] px-[var(--gutter)] pb-[calc(100%-100svh)] lg:pb-0">
+          <div className="absolute inset-0 grid place-items-center bg-[radial-gradient(ellipse_60%_50%_at_center,rgb(7_72_75/0.7),transparent)] px-[var(--gutter)]">
             <div className="flex flex-col items-center gap-8">
               <motion.span className="eyebrow text-white/80" style={{ opacity: eyebrowOpacity }}>
                 Safi, in a sentence
@@ -80,6 +81,7 @@ export function Interlude() {
             </div>
           </div>
         </motion.div>
+        </div>
       </div>
     </section>
   );
