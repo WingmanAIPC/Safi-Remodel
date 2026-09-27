@@ -1,16 +1,16 @@
 import type { Metadata, Viewport } from "next";
-import { Bodoni_Moda, Fragment_Mono, Herr_Von_Muellerhoff, Schibsted_Grotesk } from "next/font/google";
+import { Fragment_Mono, Fraunces, Herr_Von_Muellerhoff, Schibsted_Grotesk } from "next/font/google";
 import { Cursor } from "@/components/fx/Cursor";
 import { RevealObserver } from "@/components/fx/RevealObserver";
 import { SmoothScroll } from "@/components/fx/SmoothScroll";
 import { hours, site } from "@/lib/site";
 import "./globals.css";
 
-const bodoni = Bodoni_Moda({
-  variable: "--font-bodoni",
+const fraunces = Fraunces({
+  variable: "--font-fraunces",
   subsets: ["latin"],
   style: ["normal", "italic"],
-  axes: ["opsz"],
+  axes: ["opsz", "SOFT"],
   display: "swap",
 });
 
@@ -108,7 +108,7 @@ export default function RootLayout({ children }: LayoutProps<"/">) {
   return (
     <html
       lang="en"
-      className={`${bodoni.variable} ${schibsted.variable} ${fragment.variable} ${herr.variable}`}
+      className={`${fraunces.variable} ${schibsted.variable} ${fragment.variable} ${herr.variable}`}
       suppressHydrationWarning
     >
       <head>

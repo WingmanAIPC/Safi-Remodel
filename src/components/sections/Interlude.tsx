@@ -1,34 +1,50 @@
 "use client";
 
-import { motion, useMotionTemplate, useReducedMotion, useScroll, useTransform } from "motion/react";
+import {
+  motion,
+  useMotionTemplate,
+  useReducedMotion,
+  useScroll,
+  useTransform,
+  type MotionValue,
+} from "motion/react";
 import { useRef } from "react";
 import { LazyVideo } from "@/components/ui/LazyVideo";
 import { useMediaQuery } from "@/lib/useMediaQuery";
 
-/** A small arch of video that grows to fill the screen as you scroll, parting the words around it. */
+const QUOTE: { text: string; em?: boolean }[] = [
+  { text: "Discover" },
+  { text: "something" },
+  { text: "new" },
+  { text: "without", em: true },
+  { text: "needing" },
+  { text: "to" },
+  { text: "know" },
+  { text: "everything." },
+];
+
+/** A framed pour that opens to full bleed while the sentence inside it lights up word by word. */
 export function Interlude() {
   const ref = useRef<HTMLElement>(null);
   const reduced = useReducedMotion();
   const desktop = useMediaQuery("(min-width: 768px)");
   const { scrollYProgress } = useScroll({ target: ref, offset: ["start start", "end end"] });
 
-  const insetY = useTransform(scrollYProgress, [0, 0.55], [desktop ? 20 : 24, 0]);
-  const insetX = useTransform(scrollYProgress, [0, 0.55], [desktop ? 37 : 22, 0]);
-  const radius = useTransform(scrollYProgress, [0, 0.5, 0.55], [480, 60, 0]);
+  const insetY = useTransform(scrollYProgress, [0, 0.5], [desktop ? 9 : 12, 0]);
+  const insetX = useTransform(scrollYProgress, [0, 0.5], [desktop ? 6 : 4, 0]);
+  const radius = useTransform(scrollYProgress, [0, 0.5], [desktop ? 36 : 24, 0]);
   const clipPath = useMotionTemplate`inset(${insetY}% ${insetX}% ${insetY}% ${insetX}% round ${radius}px)`;
-  const videoScale = useTransform(scrollYProgress, [0, 0.6], [1.35, 1]);
+  const videoScale = useTransform(scrollYProgress, [0, 0.6], [1.18, 1]);
+  const eyebrowOpacity = useTransform(scrollYProgress, [0, 0.12, 0.3, 1], [0.35, 0.35, 1, 1]);
 
-  const leftX = useTransform(scrollYProgress, [0, 0.45], ["0vw", "-40vw"]);
-  const rightX = useTransform(scrollYProgress, [0, 0.45], ["0vw", "40vw"]);
-  // Opacity runs as a native scroll-driven animation, which needs explicit 0 and 1 keyframes to hold its end values.
-  const sidesOpacity = useTransform(scrollYProgress, [0, 0.15, 0.42, 1], [1, 1, 0, 0]);
-
-  const quoteOpacity = useTransform(scrollYProgress, [0, 0.55, 0.72, 1], [0, 0, 1, 1]);
-  const quoteY = useTransform(scrollYProgress, [0.55, 0.8], [60, 0]);
-
-  const quote = (
-    <blockquote className="display max-w-[16ch] text-center text-[clamp(2.6rem,6.4vw,7rem)] text-white">
-      Discover something new <em className="text-tangerine">without</em> needing to know everything.
+  const words = (progress?: MotionValue<number>) => (
+    <blockquote className="display max-w-[15ch] text-center text-[clamp(2.1rem,7.6vw,6.5rem)] text-white">
+      {QUOTE.map((word, i) => (
+        <span key={i}>
+          {progress ? <Word progress={progress} index={i} {...word} /> : word.em ? <em className="text-tangerine">{word.text}</em> : word.text}
+          {i < QUOTE.length - 1 && " "}
+        </span>
+      ))}
     </blockquote>
   );
 
@@ -36,13 +52,16 @@ export function Interlude() {
     return (
       <section aria-label="Discover something new" className="relative grid h-svh place-items-center overflow-hidden bg-teal px-[var(--gutter)]">
         <LazyVideo src="/videos/golden-pour.mp4" poster="/videos/golden-pour.jpg" className="absolute inset-0 size-full object-cover mix-blend-screen" />
-        <div className="relative">{quote}</div>
+        <div className="relative flex flex-col items-center gap-8">
+          <span className="eyebrow text-white/70">Safi, in a sentence</span>
+          {words()}
+        </div>
       </section>
     );
   }
 
   return (
-    <section ref={ref} aria-label="Discover something new" className="relative h-[280vh] bg-white">
+    <section ref={ref} aria-label="Discover something new" className="relative h-[200vh] bg-white">
       <div className="sticky top-0 h-screen overflow-hidden">
         <motion.div className="absolute inset-0 overflow-hidden bg-teal" style={{ clipPath }}>
           <motion.div className="absolute inset-0 bg-teal" style={{ scale: videoScale }}>
@@ -52,27 +71,29 @@ export function Interlude() {
               className="size-full object-cover mix-blend-screen"
             />
           </motion.div>
-        </motion.div>
-
-        <div aria-hidden className="pointer-events-none absolute inset-0 flex items-center justify-between px-[var(--gutter)] text-teal">
-          <motion.p className="display max-w-[46%] text-[clamp(2rem,8.5vw,3.4rem)] md:max-w-none md:text-[clamp(3.2rem,10vw,11rem)]" style={{ x: leftX, opacity: sidesOpacity }}>
-            Uncork
-          </motion.p>
-          <motion.p className="display max-w-[46%] text-right text-[clamp(2rem,8.5vw,3.4rem)] md:max-w-none md:text-[clamp(3.2rem,10vw,11rem)]" style={{ x: rightX, opacity: sidesOpacity }}>
-            <em>unwind</em>
-          </motion.p>
-        </div>
-
-        <motion.div
-          className="absolute inset-0 grid place-items-center bg-[radial-gradient(ellipse_55%_45%_at_center,rgb(7_72_75/0.72),transparent)] px-[var(--gutter)]"
-          style={{ opacity: quoteOpacity, y: quoteY }}
-        >
-          <div className="flex flex-col items-center gap-8">
-            <span className="eyebrow text-white/70">Safi, in a sentence</span>
-            {quote}
+          <div className="absolute inset-0 grid place-items-center bg-[radial-gradient(ellipse_60%_50%_at_center,rgb(7_72_75/0.7),transparent)] px-[var(--gutter)]">
+            <div className="flex flex-col items-center gap-8">
+              <motion.span className="eyebrow text-white/80" style={{ opacity: eyebrowOpacity }}>
+                Safi, in a sentence
+              </motion.span>
+              {words(scrollYProgress)}
+            </div>
           </div>
         </motion.div>
       </div>
     </section>
+  );
+}
+
+function Word({ progress, index, text, em }: { progress: MotionValue<number>; index: number; text: string; em?: boolean }) {
+  const step = 0.6 / QUOTE.length;
+  const start = 0.12 + index * step;
+  // Opacity runs as a native scroll-driven animation, which needs explicit 0 and 1 keyframes to hold its end values.
+  const opacity = useTransform(progress, [0, start, start + step * 1.6, 1], [0.2, 0.2, 1, 1]);
+  const Tag = em ? motion.em : motion.span;
+  return (
+    <Tag className={em ? "text-tangerine" : undefined} style={{ opacity }}>
+      {text}
+    </Tag>
   );
 }

@@ -68,7 +68,7 @@ export function Hero() {
         </motion.div>
 
         <div
-          className="intro-fade wrap absolute inset-x-0 bottom-0 z-10 flex items-end justify-between gap-4 pb-6 sm:pb-8"
+          className="intro-fade wrap absolute inset-x-0 bottom-0 z-10 flex items-end justify-center gap-4 pb-6 sm:justify-between sm:pb-8"
           style={delay(1600)}
         >
           <a href={site.links.directions} target="_blank" rel="noreferrer" className="eyebrow link-u hidden text-white/85 sm:block">
@@ -80,7 +80,9 @@ export function Hero() {
               <ArrowDown size={12} />
             </span>
           </a>
-          <OpenStatus className="max-w-[min(16.5rem,62vw)] min-w-0 border-white/25 text-white/90" />
+          <span className="hidden min-w-0 sm:flex">
+            <OpenStatus className="border-white/25 text-white/90" />
+          </span>
         </div>
 
         <div aria-hidden className="hero-curtain absolute inset-0 z-30 bg-teal" />

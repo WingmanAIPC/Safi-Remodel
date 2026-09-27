@@ -1,16 +1,19 @@
 "use client";
 
 import {
+  animate,
   motion,
+  useInView,
   useMotionTemplate,
   useMotionValue,
   useReducedMotion,
   useScroll,
   useSpring,
   useTransform,
+  type AnimationPlaybackControls,
 } from "motion/react";
 import Image from "next/image";
-import { useEffect, useRef, useState, type CSSProperties, type PointerEvent } from "react";
+import { useEffect, useRef, useState, type CSSProperties, type MouseEvent, type PointerEvent } from "react";
 import { ArrowRight } from "@/components/ui/Icons";
 import { SplitText } from "@/components/ui/SplitText";
 import { showMenu } from "@/lib/events";
@@ -25,6 +28,18 @@ const CODES: Record<string, string> = {
   red: "19-1934",
 };
 
+/** Points (in % of the photo) the color window wanders through on touch screens. */
+const DRIFT: [number, number][] = [
+  [50, 46],
+  [34, 32],
+  [64, 28],
+  [70, 58],
+  [44, 68],
+  [30, 50],
+];
+
+type ChipMode = "hover" | "drift" | "static";
+
 const PLURAL: Record<string, string> = {
   sparkling: "bubbles",
   white: "whites",
@@ -38,7 +53,9 @@ export function Safitone() {
   const track = useRef<HTMLDivElement>(null);
   const reduced = useReducedMotion();
   const desktop = useMediaQuery("(min-width: 1024px)");
+  const hover = useMediaQuery("(hover: hover) and (pointer: fine)");
   const pinned = desktop && !reduced;
+  const chipMode: ChipMode = reduced ? "static" : hover ? "hover" : "drift";
   const [distance, setDistance] = useState(0);
 
   useEffect(() => {
@@ -57,6 +74,7 @@ export function Safitone() {
 
   const { scrollYProgress } = useScroll({ target: section, offset: ["start start", "end end"] });
   const x = useTransform(scrollYProgress, [0, 1], [0, -distance]);
+  const { scrollXProgress } = useScroll({ container: track, axis: "x" });
 
   return (
     <section
@@ -79,7 +97,7 @@ export function Safitone() {
           className={
             pinned
               ? "flex w-max items-center gap-8 px-[var(--gutter)]"
-              : "no-scrollbar mt-12 flex w-full min-w-0 snap-x snap-mandatory scroll-px-[var(--gutter)] items-stretch gap-4 overflow-x-auto overscroll-x-contain px-[var(--gutter)] pt-2 pb-8"
+              : "no-scrollbar mt-12 flex w-full min-w-0 snap-x snap-mandatory scroll-px-[var(--gutter)] items-stretch gap-4 overflow-x-auto overscroll-x-contain px-[var(--gutter)] pt-2 pb-6"
           }
         >
           {pinned && (
@@ -89,11 +107,21 @@ export function Safitone() {
           )}
 
           {wineStyles.map((style, i) => (
-            <Chip key={style.id} style={style} index={i} interactive={desktop && !reduced} />
+            <Chip key={style.id} style={style} index={i} mode={chipMode} />
           ))}
 
           <Outro />
         </motion.div>
+
+        {!pinned && (
+          <div className="wrap flex items-center gap-4" aria-hidden>
+            <span className="eyebrow text-white/60">Swipe</span>
+            <div className="relative h-px flex-1 bg-white/20">
+              <motion.div className="absolute inset-0 origin-left bg-tangerine" style={{ scaleX: scrollXProgress }} />
+            </div>
+            <span className="eyebrow text-white/60">{wineStyles.length} shades</span>
+          </div>
+        )}
 
         {pinned && (
           <div className="wrap mt-10 flex items-center gap-6">
@@ -125,8 +153,8 @@ function Intro() {
         text={"Every glass\nhas a *color*."}
       />
       <p className="mt-8 max-w-md text-lg leading-relaxed text-white/80" data-reveal>
-        {wineStats.styles} styles, {wineStats.bottles} bottles, {wineStats.countries} countries. Tap or hover a bunch to
-        find its shade, then jump straight to that corner of the bottle list.
+        {wineStats.styles} styles, {wineStats.bottles} bottles, {wineStats.countries} countries. Every bunch hides its
+        true shade. Find it, then jump straight to that corner of the bottle list.
       </p>
       <button
         type="button"
@@ -142,16 +170,13 @@ function Intro() {
       <p className="eyebrow mt-10 hidden items-center gap-3 text-white/60 lg:flex" data-reveal>
         Keep scrolling <ArrowRight />
       </p>
-      <p className="eyebrow mt-8 flex items-center gap-3 text-white/60 lg:hidden">
-        Swipe <ArrowRight />
-      </p>
     </>
   );
 }
 
 function Outro() {
   return (
-    <div className="flex w-[min(80vw,30rem)] shrink-0 snap-start flex-col justify-center gap-8 lg:w-[34vw] lg:pl-10">
+    <div className="flex w-[min(80vw,30rem)] shrink-0 snap-start snap-always flex-col justify-center gap-8 lg:w-[34vw] lg:pl-10">
       <p className="script text-[clamp(4rem,8vw,7.5rem)] leading-[0.8] text-tangerine">salud!</p>
       <p className="display text-[clamp(2rem,3.4vw,3.4rem)]">
         {wineStats.bottles} bottles.
@@ -173,8 +198,14 @@ function Outro() {
   );
 }
 
-function Chip({ style, index, interactive }: { style: StyleInfo; index: number; interactive: boolean }) {
+function Chip({ style, index, mode }: { style: StyleInfo; index: number; mode: ChipMode }) {
   const count = winesByStyle(style.id).length;
+  const photo = useRef<HTMLDivElement>(null);
+  const inView = useInView(photo, { amount: 0.6 });
+  const [holding, setHolding] = useState(false);
+  const drift = useRef<AnimationPlaybackControls[]>([]);
+  const stopDrift = useRef(() => {});
+  const holdTimer = useRef(0);
   const size = 44;
   const half = size / 2;
 
@@ -192,30 +223,71 @@ function Chip({ style, index, interactive }: { style: StyleInfo; index: number; 
   const frameTop = useMotionTemplate`${top}%`;
   const frameLeft = useMotionTemplate`${left}%`;
 
-  const onMove = (event: PointerEvent<HTMLDivElement>) => {
-    if (!interactive) return;
+  // Touch screens have no hover, so the window wanders the bunch on its own while the card is on screen.
+  useEffect(() => {
+    if (mode !== "drift" || !inView || holding) return;
+    let alive = true;
+    let step = index % DRIFT.length;
+    const next = () => {
+      if (!alive) return;
+      step = (step + 1) % DRIFT.length;
+      const [x, y] = DRIFT[step];
+      const options = { duration: 2.4, ease: "easeInOut" } as const;
+      drift.current = [animate(cx, x, options), animate(cy, y, options)];
+      drift.current[0].finished.then(next);
+    };
+    next();
+    stopDrift.current = () => {
+      alive = false;
+      drift.current.forEach((controls) => controls.stop());
+    };
+    return () => stopDrift.current();
+  }, [mode, inView, holding, index, cx, cy]);
+
+  useEffect(() => () => window.clearTimeout(holdTimer.current), []);
+
+  const moveTo = (event: PointerEvent<HTMLDivElement> | MouseEvent<HTMLDivElement>) => {
     const rect = event.currentTarget.getBoundingClientRect();
     cx.set(((event.clientX - rect.left) / rect.width) * 100);
     cy.set(((event.clientY - rect.top) / rect.height) * 100);
   };
-  const [lit, setLit] = useState(false);
-  const showColor = !interactive && lit;
+
+  const onTap = (event: MouseEvent<HTMLDivElement>) => {
+    if (mode === "hover") return;
+    stopDrift.current();
+    moveTo(event);
+    setHolding(true);
+    window.clearTimeout(holdTimer.current);
+    holdTimer.current = window.setTimeout(() => setHolding(false), 2600);
+  };
 
   const onLeave = () => {
     cx.set(50);
     cy.set(46);
   };
 
-  const media = (
-    <>
-      <Image
-        src={style.image}
-        alt={showColor ? `A bunch of ${style.grape} grapes in color` : `A bunch of ${style.grape} grapes`}
-        fill
-        sizes="(min-width: 1024px) 27vw, 82vw"
-        className={`object-cover contrast-[1.08] transition-transform duration-[1.4s] ease-[var(--ease-out-expo)] [@media(hover:hover)]:group-hover:scale-[1.03] ${showColor ? "" : "grayscale-[1]"}`}
-      />
-      {!showColor && (
+  return (
+    <article
+      className="group relative flex w-[min(82vw,24rem)] shrink-0 snap-start snap-always flex-col rounded-[6px] bg-white text-teal shadow-[0_40px_80px_-40px_rgb(0_0_0/0.6)] lg:w-[min(27vw,26rem)]"
+      data-reveal
+      style={{ "--delay": `${index * 80}ms` } as CSSProperties}
+      aria-label={`${style.label}: ${style.grape}`}
+    >
+      <div
+        ref={photo}
+        className="relative aspect-square overflow-hidden rounded-t-[6px]"
+        onPointerMove={mode === "hover" ? moveTo : undefined}
+        onPointerLeave={mode === "hover" ? onLeave : undefined}
+        onClick={onTap}
+        data-cursor={mode === "hover" ? "Find the color" : undefined}
+      >
+        <Image
+          src={style.image}
+          alt={`A bunch of ${style.grape} grapes`}
+          fill
+          sizes="(min-width: 1024px) 27vw, 82vw"
+          className="object-cover contrast-[1.08] grayscale-[1] transition-transform duration-[1.4s] ease-[var(--ease-out-expo)] [@media(hover:hover)]:group-hover:scale-[1.03]"
+        />
         <motion.div className="absolute inset-0" style={{ clipPath: clip }} aria-hidden>
           <Image
             src={style.image}
@@ -225,8 +297,6 @@ function Chip({ style, index, interactive }: { style: StyleInfo; index: number; 
             className="object-cover transition-transform duration-[1.4s] ease-[var(--ease-out-expo)] [@media(hover:hover)]:group-hover:scale-[1.03]"
           />
         </motion.div>
-      )}
-      {!showColor && (
         <motion.div
           aria-hidden
           className="pointer-events-none absolute border border-teal/60"
@@ -236,45 +306,7 @@ function Chip({ style, index, interactive }: { style: StyleInfo; index: number; 
             {CODES[style.id]} · {style.grape}
           </span>
         </motion.div>
-      )}
-      {showColor && (
-        <span className="absolute bottom-3 left-3 bg-white px-1.5 py-1 font-mono text-[0.55rem] tracking-[0.12em] whitespace-nowrap text-teal uppercase">
-          {CODES[style.id]} · {style.grape}
-        </span>
-      )}
-    </>
-  );
-
-  return (
-    <article
-      className="group relative flex w-[min(82vw,24rem)] shrink-0 snap-start flex-col rounded-[6px] bg-white text-teal shadow-[0_40px_80px_-40px_rgb(0_0_0/0.6)] lg:w-[min(27vw,26rem)]"
-      data-reveal
-      style={{ "--delay": `${index * 80}ms` } as CSSProperties}
-      aria-label={`${style.label}: ${style.grape}`}
-    >
-      {interactive ? (
-        <div
-          className="relative aspect-square overflow-hidden rounded-t-[6px]"
-          onPointerMove={onMove}
-          onPointerLeave={onLeave}
-          data-cursor="Find the color"
-        >
-          {media}
-        </div>
-      ) : (
-        <button
-          type="button"
-          className="relative block aspect-square w-full overflow-hidden rounded-t-[6px] text-left"
-          aria-pressed={lit}
-          aria-label={lit ? `Hide the ${style.grape} shade` : `Show the ${style.grape} shade`}
-          onClick={() => setLit((value) => !value)}
-        >
-          {media}
-          <span className="pointer-events-none absolute top-3 left-3 z-10 rounded-full bg-teal px-2.5 py-1 font-mono text-[0.62rem] tracking-[0.14em] text-white uppercase lg:hidden">
-            {lit ? "In color" : "Tap"}
-          </span>
-        </button>
-      )}
+      </div>
 
       <div className="flex flex-1 flex-col border-t border-teal/10 p-5 sm:p-6">
         <div className="flex items-baseline justify-between">

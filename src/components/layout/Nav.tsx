@@ -63,8 +63,8 @@ export function Nav() {
               : "mt-0 max-w-full rounded-none bg-transparent px-[var(--gutter)] py-6"
           }`}
         >
-          <a href="#top" className="min-w-0 shrink" aria-label="Safi Wine Bar, back to top" onClick={() => setOpen(false)}>
-            <Logo variant="wordmark" decorative className={`w-auto max-w-[42vw] transition-[height] duration-700 sm:max-w-none ${scrolled || open ? "h-6" : "h-8"}`} />
+          <a href="#top" className="shrink-0" aria-label="Safi Wine Bar, back to top" onClick={() => setOpen(false)}>
+            <Logo variant="wordmark" decorative className={`w-auto transition-[height] duration-700 ${scrolled || open ? "h-6" : "h-8"}`} />
           </a>
 
           <nav aria-label="Primary" className="hidden lg:block">
@@ -82,8 +82,10 @@ export function Nav() {
             </ul>
           </nav>
 
-          <div className="flex shrink-0 items-center gap-2">
-            <OpenStatus className="hidden border-white/25 whitespace-nowrap text-white/90 xl:inline-flex" />
+          <div className="flex min-w-0 items-center gap-2">
+            <span className="flex min-w-0 lg:hidden xl:flex">
+              <OpenStatus className="border-white/25 whitespace-nowrap text-white/90" />
+            </span>
             <button type="button" className="btn btn-tangerine hidden h-11 shrink-0 sm:inline-flex" onClick={() => openDrawer("event-inquiry")}>
               <span className="roll">
                 <span>Book an event</span>
@@ -92,7 +94,7 @@ export function Nav() {
             </button>
             <button
               type="button"
-              className="btn btn-white h-11 min-w-11 shrink-0 px-5 lg:hidden"
+              className="btn btn-white hidden h-11 min-w-11 shrink-0 px-5 sm:inline-flex lg:hidden"
               aria-expanded={open}
               aria-controls="mobile-menu"
               aria-label={open ? "Close menu" : "Open menu"}

@@ -17,7 +17,7 @@
 }
 
 @theme inline {
-  --font-display: var(--font-bodoni), "Bodoni Moda", Didot, Georgia, serif;
+  --font-display: var(--font-fraunces), "Fraunces", Georgia, serif;
   --font-sans: var(--font-schibsted), ui-sans-serif, system-ui, sans-serif;
   --font-mono: var(--font-fragment), ui-monospace, "SFMono-Regular", monospace;
   --font-script: var(--font-herr), "Snell Roundhand", cursive;
@@ -30,6 +30,8 @@
 
 @layer base {
 html {
+  overflow-x: clip;
+  overscroll-behavior-x: none;
   background: var(--color-white);
   color: var(--color-teal);
   -webkit-font-smoothing: antialiased;
@@ -40,6 +42,7 @@ html {
 body {
   font-family: var(--font-sans);
   overflow-x: clip;
+  overscroll-behavior-x: none;
 }
 
 body.menu-open {
@@ -67,12 +70,14 @@ video {
 @layer components {
 /* ---------- Type ---------- */
 
+/* Fraunces' optical size is pinned low so the hairlines stay sturdy at large sizes. */
 .display {
   font-family: var(--font-display);
-  font-optical-sizing: auto;
-  font-weight: 500;
-  letter-spacing: -0.025em;
-  line-height: 0.92;
+  font-optical-sizing: none;
+  font-variation-settings: "opsz" 48, "SOFT" 50;
+  font-weight: 420;
+  letter-spacing: -0.02em;
+  line-height: 0.95;
 }
 
 .display em,
@@ -113,14 +118,21 @@ video {
 
 /* ---------- Grain ---------- */
 
+/* The oversized, drifting layer lives inside a viewport-sized clip so it can't widen the page on mobile. */
 .grain {
   pointer-events: none;
   position: fixed;
-  inset: -50%;
+  inset: 0;
   z-index: 90;
+  overflow: hidden;
+  opacity: 0.12;
+}
+.grain::before {
+  content: "";
+  position: absolute;
+  inset: -50%;
   background-image: url("/textures/grain.png");
   background-size: 200px 200px;
-  opacity: 0.075;
   animation: grain 1.2s steps(6) infinite;
 }
 
@@ -521,7 +533,7 @@ input[type="date"].field-input::-webkit-calendar-picker-indicator {
     transition-delay: 0s !important;
     scroll-behavior: auto !important;
   }
-  .grain {
+  .grain::before {
     animation: none;
   }
   .js [data-reveal],

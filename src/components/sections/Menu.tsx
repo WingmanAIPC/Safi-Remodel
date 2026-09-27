@@ -99,7 +99,7 @@ export function Menu() {
                     aria-controls={`menu-panel-${t.id}`}
                     tabIndex={active ? 0 : -1}
                     onClick={() => setTab(t.id)}
-                    className={`eyebrow relative shrink-0 rounded-full px-5 py-3.5 transition-colors duration-500 sm:px-6 ${
+                    className={`eyebrow relative flex-auto rounded-full px-3 py-3.5 text-[0.62rem] tracking-[0.1em] whitespace-nowrap max-[360px]:px-2 max-[360px]:tracking-[0.04em] transition-colors duration-500 sm:flex-none sm:px-6 sm:text-[0.72rem] sm:tracking-[0.18em] ${
                       active ? "text-white" : "text-teal hover:text-tangerine"
                     }`}
                   >
@@ -155,7 +155,7 @@ function FoodPanel() {
                 className="size-full object-cover"
               />
             </div>
-            <figure className="absolute -right-3 -bottom-12 w-[46%] -rotate-[6deg] bg-white p-2.5 pb-9 shadow-[0_30px_60px_-25px_rgb(7_72_75/0.55)] sm:-right-8">
+            <figure className="absolute -right-1 -bottom-12 w-[46%] -rotate-[6deg] bg-white p-2.5 pb-9 shadow-[0_30px_60px_-25px_rgb(7_72_75/0.55)] sm:-right-8">
               <div className="relative aspect-[4/5] overflow-hidden">
                 <Image
                   src="/images/ig-fries-martini.webp"
