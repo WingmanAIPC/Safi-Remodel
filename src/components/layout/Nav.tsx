@@ -52,7 +52,7 @@ export function Nav() {
   return (
     <>
       <header
-        className={`fixed inset-x-0 top-0 z-[100] pt-[env(safe-area-inset-top)] transition-transform duration-700 ease-[var(--ease-out-expo)] ${
+        className={`fixed inset-x-0 top-2 z-[100] pt-[env(safe-area-inset-top)] transition-transform duration-700 ease-[var(--ease-out-expo)] ${
           hidden && !open ? "-translate-y-[130%]" : "translate-y-0"
         }`}
       >

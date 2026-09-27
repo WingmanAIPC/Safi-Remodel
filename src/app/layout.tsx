@@ -3,7 +3,6 @@ import { Fragment_Mono, Fraunces, Herr_Von_Muellerhoff, Schibsted_Grotesk } from
 import { Cursor } from "@/components/fx/Cursor";
 import { RevealObserver } from "@/components/fx/RevealObserver";
 import { SmoothScroll } from "@/components/fx/SmoothScroll";
-import { StatusBarTint } from "@/components/fx/StatusBarTint";
 import { hours, site } from "@/lib/site";
 import "./globals.css";
 
@@ -117,7 +116,6 @@ export default function RootLayout({ children }: LayoutProps<"/">) {
         <script dangerouslySetInnerHTML={{ __html: "document.documentElement.classList.add('js')" }} />
       </head>
       <body>
-        <StatusBarTint />
         <a
           href="#main"
           className="eyebrow fixed left-4 top-4 z-[200] -translate-y-24 rounded-full bg-tangerine px-5 py-3 text-white transition-transform focus:translate-y-0"

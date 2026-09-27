@@ -23,8 +23,8 @@ export function Hero() {
   const contentOpacity = useTransform(scrollYProgress, [0, 0.7, 1], [1, 0, 0]);
 
   return (
-    <div ref={ref} id="top" className="relative h-[200svh] bg-teal">
-      <section aria-label="Welcome to Safi" className="sticky top-0 h-svh overflow-hidden text-white">
+    <div ref={ref} id="top" className="relative h-[calc(140vh+100svh)] bg-teal lg:h-[200svh]">
+      <section aria-label="Welcome to Safi" className="sticky top-0 h-[140vh] overflow-hidden text-white lg:h-svh">
         <motion.div className="absolute inset-0" style={reduced ? undefined : { scale: videoScale }}>
           <LazyVideo
             priority
@@ -37,7 +37,7 @@ export function Hero() {
         <motion.div aria-hidden className="absolute inset-0 bg-teal" style={{ opacity: shade }} />
 
         <motion.div
-          className="relative z-10 flex h-full flex-col items-center justify-center px-[var(--gutter)] pt-10 text-center"
+          className="relative z-10 flex h-full flex-col items-center justify-center px-[var(--gutter)] pt-10 pb-[calc(100%-100svh)] text-center lg:pb-0"
           style={reduced ? undefined : { y: contentY, scale: contentScale, opacity: contentOpacity }}
         >
           <p className="intro-fade eyebrow mb-8 text-white/80 sm:mb-10" style={delay(500)}>
@@ -68,7 +68,7 @@ export function Hero() {
         </motion.div>
 
         <div
-          className="intro-fade wrap absolute inset-x-0 bottom-0 z-10 flex items-end justify-center gap-4 pb-6 sm:justify-between sm:pb-8"
+          className="intro-fade wrap absolute inset-x-0 bottom-[calc(100%-100svh)] z-10 flex items-end justify-center gap-4 pb-6 sm:justify-between sm:pb-8 lg:bottom-0"
           style={delay(1600)}
         >
           <a href={site.links.directions} target="_blank" rel="noreferrer" className="eyebrow link-u hidden text-white/85 sm:block">

@@ -29,7 +29,7 @@
 }
 
 @layer base {
-/* Safari tints its status bar and overscroll area from the root background, so the root is teal and the body carries the white. */
+/* Teal behind everything, so the overscroll and the area under Safari's translucent status bar match the hero. */
 html {
   overflow-x: hidden;
   overscroll-behavior-x: none;
@@ -41,7 +41,7 @@ html {
 }
 
 body {
-  background: var(--color-white);
+  background: var(--color-teal);
   font-family: var(--font-sans);
   overflow-x: clip;
   overscroll-behavior-x: none;
@@ -120,11 +120,14 @@ video {
 
 /* ---------- Grain ---------- */
 
-/* The oversized, drifting layer lives inside a viewport-sized clip so it can't widen the page on mobile. */
+/* Taller than the screen on purpose: Safari 26 ignores a fixed layer once it exceeds the viewport, which keeps the status bar translucent. */
 .grain {
   pointer-events: none;
   position: fixed;
-  inset: 0;
+  top: -10vh;
+  right: 0;
+  left: 0;
+  height: 120vh;
   z-index: 90;
   overflow: hidden;
   opacity: 0.12;
