@@ -68,6 +68,7 @@ export const metadata: Metadata = {
 export const viewport: Viewport = {
   themeColor: "#07484B",
   colorScheme: "light",
+  viewportFit: "cover",
 };
 
 const dayNames = ["Sunday", "Monday", "Tuesday", "Wednesday", "Thursday", "Friday", "Saturday"];

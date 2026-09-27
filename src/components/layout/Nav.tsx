@@ -84,7 +84,7 @@ export function Nav() {
 
           <div className="flex min-w-0 items-center gap-2">
             <span className="flex min-w-0 lg:hidden xl:flex">
-              <OpenStatus className="border-white/25 whitespace-nowrap text-white/90" />
+              <OpenStatus href="#visit" className="border-white/25 whitespace-nowrap text-white/90" />
             </span>
             <button type="button" className="btn btn-tangerine hidden h-11 shrink-0 sm:inline-flex" onClick={() => openDrawer("event-inquiry")}>
               <span className="roll">

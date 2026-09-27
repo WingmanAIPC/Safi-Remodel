@@ -97,7 +97,7 @@ export function Safitone() {
           className={
             pinned
               ? "flex w-max items-center gap-8 px-[var(--gutter)]"
-              : "no-scrollbar mt-12 flex w-full min-w-0 snap-x snap-mandatory scroll-px-[var(--gutter)] items-stretch gap-4 overflow-x-auto overscroll-x-contain px-[var(--gutter)] pt-2 pb-6"
+              : "no-scrollbar mt-12 flex w-full min-w-0 snap-x snap-mandatory scroll-px-[var(--gutter)] items-stretch gap-4 overflow-x-auto overflow-y-hidden overscroll-x-contain px-[var(--gutter)] pt-2 pb-6 [touch-action:pan-x_pan-y]"
           }
         >
           {pinned && (
@@ -176,7 +176,7 @@ function Intro() {
 
 function Outro() {
   return (
-    <div className="flex w-[min(80vw,30rem)] shrink-0 snap-start snap-always flex-col justify-center gap-8 lg:w-[34vw] lg:pl-10">
+    <div className="flex w-[min(80vw,30rem)] shrink-0 snap-end snap-always flex-col justify-center gap-8 pl-8 lg:w-[34vw] lg:pl-10">
       <p className="script text-[clamp(4rem,8vw,7.5rem)] leading-[0.8] text-tangerine">salud!</p>
       <p className="display text-[clamp(2rem,3.4vw,3.4rem)]">
         {wineStats.bottles} bottles.

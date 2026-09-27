@@ -25,14 +25,15 @@
 
 :root {
   --nav-h: 76px;
-  --gutter: clamp(1.25rem, 3.2vw, 3rem);
+  --gutter: max(clamp(1.25rem, 3.2vw, 3rem), env(safe-area-inset-left), env(safe-area-inset-right));
 }
 
 @layer base {
+/* Safari tints its status bar and overscroll area from the root background, so the root is teal and the body carries the white. */
 html {
-  overflow-x: clip;
+  overflow-x: hidden;
   overscroll-behavior-x: none;
-  background: var(--color-white);
+  background: var(--color-teal);
   color: var(--color-teal);
   -webkit-font-smoothing: antialiased;
   -moz-osx-font-smoothing: grayscale;
@@ -40,6 +41,7 @@ html {
 }
 
 body {
+  background: var(--color-white);
   font-family: var(--font-sans);
   overflow-x: clip;
   overscroll-behavior-x: none;
