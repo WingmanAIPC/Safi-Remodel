@@ -11,7 +11,7 @@ const occasions = eventTypes.filter((type) => type !== "Other");
 
 export function PrivateEvents() {
   return (
-    <section id="events" aria-labelledby="events-title" className="relative overflow-hidden bg-teal text-white">
+    <section id="events" aria-labelledby="events-title" className="relative scroll-mt-28 overflow-hidden bg-teal text-white">
       <div className="wrap py-24 sm:py-36">
         <div className="grid gap-16 lg:grid-cols-12 lg:gap-10">
           <div className="lg:col-span-6 lg:pr-8">

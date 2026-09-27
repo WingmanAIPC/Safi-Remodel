@@ -55,10 +55,10 @@ export function Interlude() {
         </motion.div>
 
         <div aria-hidden className="pointer-events-none absolute inset-0 flex items-center justify-between px-[var(--gutter)] text-teal">
-          <motion.p className="display text-[clamp(3.2rem,10vw,11rem)]" style={{ x: leftX, opacity: sidesOpacity }}>
+          <motion.p className="display max-w-[46%] text-[clamp(2rem,8.5vw,3.4rem)] md:max-w-none md:text-[clamp(3.2rem,10vw,11rem)]" style={{ x: leftX, opacity: sidesOpacity }}>
             Uncork
           </motion.p>
-          <motion.p className="display text-[clamp(3.2rem,10vw,11rem)]" style={{ x: rightX, opacity: sidesOpacity }}>
+          <motion.p className="display max-w-[46%] text-right text-[clamp(2rem,8.5vw,3.4rem)] md:max-w-none md:text-[clamp(3.2rem,10vw,11rem)]" style={{ x: rightX, opacity: sidesOpacity }}>
             <em>unwind</em>
           </motion.p>
         </div>

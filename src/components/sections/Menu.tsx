@@ -67,21 +67,22 @@ export function Menu() {
   };
 
   return (
-    <section id="menu" aria-labelledby="menu-title" className="relative scroll-mt-4 bg-white text-teal">
+    <section id="menu" aria-labelledby="menu-title" className="relative scroll-mt-28 bg-white text-teal">
       <div className="wrap py-24 sm:py-32">
-        <header className="grid items-end gap-10 lg:grid-cols-12">
-          <div className="lg:col-span-7">
+        <header className="grid grid-cols-[minmax(0,1fr)] items-end gap-10 lg:grid-cols-12">
+          <div className="min-w-0 lg:col-span-7">
             <p className="eyebrow text-burnt" data-reveal>
               (03) Menus
             </p>
             <SplitText as="h2" id="menu-title" className="display mt-6 text-[clamp(3.2rem,8vw,8.5rem)]" text={"Pour, *snack*,\nrepeat."} />
           </div>
-          <div className="lg:col-span-5 lg:justify-self-end" data-reveal>
+          <div className="min-w-0 lg:col-span-5 lg:justify-self-end" data-reveal>
             <div
               role="tablist"
               aria-label="Menus"
               onKeyDown={onTabKey}
-              className="no-scrollbar flex max-w-full overflow-x-auto rounded-full border border-teal/20 p-1.5"
+              data-lenis-prevent
+              className="no-scrollbar flex w-full min-w-0 max-w-full overflow-x-auto overscroll-x-contain rounded-full border border-teal/20 p-1.5"
             >
               {TABS.map((t, i) => {
                 const active = t.id === tab;
@@ -143,7 +144,7 @@ export function Menu() {
 
 function FoodPanel() {
   return (
-    <div className="grid gap-14 lg:grid-cols-12 lg:gap-10">
+    <div className="grid grid-cols-[minmax(0,1fr)] gap-14 lg:grid-cols-12 lg:gap-10">
       <aside className="lg:col-span-5">
         <div className="lg:sticky lg:top-28">
           <div className="relative">
@@ -184,7 +185,7 @@ function FoodPanel() {
 function DrinksPanel() {
   const [cocktails, ...rest] = drinks;
   return (
-    <div className="grid gap-14 lg:grid-cols-12 lg:gap-10">
+    <div className="grid grid-cols-[minmax(0,1fr)] gap-14 lg:grid-cols-12 lg:gap-10">
       <div className="lg:col-span-7 lg:pr-6">
         <MenuList group={cocktails} large />
         <div className="mt-16 grid gap-14 sm:grid-cols-2 sm:gap-10">
@@ -216,7 +217,7 @@ function BottlesPanel({ style, onStyle }: { style: WineStyle | "all"; onStyle: (
   const visible = style === "all" ? wineStyles : wineStyles.filter((s) => s.id === style);
 
   return (
-    <div className="grid gap-14 lg:grid-cols-12 lg:gap-10">
+    <div className="grid grid-cols-[minmax(0,1fr)] gap-14 lg:grid-cols-12 lg:gap-10">
       <aside className="lg:col-span-4">
         <div className="space-y-8 lg:sticky lg:top-28">
           <div className="relative mx-auto aspect-[9/14] max-w-[22rem] overflow-hidden rounded-full bg-teal lg:mx-0">
@@ -226,7 +227,7 @@ function BottlesPanel({ style, onStyle }: { style: WineStyle | "all"; onStyle: (
             <div className="relative size-24 shrink-0 overflow-hidden rounded-full">
               <Image src="/images/ig-bottle-box.webp" alt="Bottles packed in a box to take home" fill sizes="96px" className="object-cover" />
             </div>
-            <div>
+            <div className="min-w-0">
               <p className="display text-[1.9rem] leading-none">
                 $20 off <em>to-go</em>
               </p>
@@ -236,8 +237,8 @@ function BottlesPanel({ style, onStyle }: { style: WineStyle | "all"; onStyle: (
         </div>
       </aside>
 
-      <div className="lg:col-span-8 lg:pl-6">
-        <div className="no-scrollbar -mx-[var(--gutter)] flex gap-2 overflow-x-auto px-[var(--gutter)] pb-2 sm:mx-0 sm:flex-wrap sm:px-0" role="group" aria-label="Filter by style">
+      <div className="min-w-0 lg:col-span-8 lg:pl-6">
+        <div className="no-scrollbar flex min-w-0 max-w-full gap-2 overflow-x-auto overscroll-x-contain pb-2 sm:flex-wrap" role="group" aria-label="Filter by style" data-lenis-prevent>
           {filters.map((f) => {
             const active = f.id === style;
             return (
@@ -246,7 +247,7 @@ function BottlesPanel({ style, onStyle }: { style: WineStyle | "all"; onStyle: (
                 type="button"
                 aria-pressed={active}
                 onClick={() => onStyle(f.id)}
-                className={`eyebrow shrink-0 rounded-full border px-4 py-2.5 transition-colors duration-500 ${
+                className={`eyebrow min-h-11 shrink-0 rounded-full border px-4 py-2.5 transition-colors duration-500 ${
                   active ? "border-teal bg-teal text-white" : "border-teal/20 hover:border-tangerine hover:text-tangerine"
                 }`}
               >
@@ -310,14 +311,14 @@ function MenuList({ group, large = false, compact = false }: { group: MenuGroup;
 
 function MenuRow({ item, large, compact }: { item: MenuItem; large: boolean; compact: boolean }) {
   return (
-    <li className="group grid grid-cols-[1fr_auto] items-baseline gap-x-6 border-b border-teal/12 py-5">
-      <div className="transition-transform duration-700 ease-[var(--ease-out-expo)] group-hover:translate-x-2">
+    <li className="group grid grid-cols-[minmax(0,1fr)_auto] items-baseline gap-x-4 border-b border-teal/12 py-5 sm:gap-x-6">
+      <div className="min-w-0 transition-transform duration-700 ease-[var(--ease-out-expo)] [@media(hover:hover)]:group-hover:translate-x-2">
         <h4
-          className={`display leading-tight ${compact ? "text-[1.3rem]" : large ? "text-[clamp(1.6rem,2.2vw,2rem)]" : "text-[clamp(1.4rem,1.9vw,1.75rem)]"}`}
+          className={`display leading-tight break-words ${compact ? "text-[1.3rem]" : large ? "text-[clamp(1.6rem,2.2vw,2rem)]" : "text-[clamp(1.4rem,1.9vw,1.75rem)]"}`}
         >
           <span
             aria-hidden
-            className="inline-block w-0 overflow-hidden align-middle whitespace-nowrap text-tangerine transition-[width] duration-700 ease-[var(--ease-out-expo)] group-hover:w-[1.15em]"
+            className="inline-block w-0 overflow-hidden align-middle whitespace-nowrap text-tangerine transition-[width] duration-700 ease-[var(--ease-out-expo)] [@media(hover:hover)]:group-hover:w-[1.15em]"
           >
             ✦
           </span>
@@ -355,13 +356,13 @@ function MenuRow({ item, large, compact }: { item: MenuItem; large: boolean; com
 
 function WineRow({ wine }: { wine: Wine }) {
   return (
-    <li className="group grid grid-cols-[1fr_auto] items-baseline gap-x-6 border-b border-teal/12 py-4">
-      <div className="transition-transform duration-700 ease-[var(--ease-out-expo)] group-hover:translate-x-2">
-        <p className="display text-[1.35rem] leading-tight">
+    <li className="group grid grid-cols-[minmax(0,1fr)_auto] items-baseline gap-x-4 border-b border-teal/12 py-4 sm:gap-x-6">
+      <div className="min-w-0 transition-transform duration-700 ease-[var(--ease-out-expo)] [@media(hover:hover)]:group-hover:translate-x-2">
+        <p className="display text-[1.35rem] leading-tight break-words">
           {wine.producer}
           {wine.cuvee && <em className="text-teal/75"> {wine.cuvee}</em>}
         </p>
-        <p className="mt-1 font-mono text-[0.66rem] tracking-[0.12em] text-teal/60 uppercase">
+        <p className="mt-1 font-mono text-[0.66rem] tracking-[0.12em] break-words text-teal/60 uppercase">
           {wine.grapes} <span className="text-tangerine">/</span> {wine.region}, {wine.country}
         </p>
       </div>

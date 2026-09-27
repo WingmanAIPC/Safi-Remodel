@@ -80,7 +80,7 @@ export function Hero() {
               <ArrowDown size={12} />
             </span>
           </a>
-          <OpenStatus className="border-white/25 text-white/90" />
+          <OpenStatus className="max-w-[min(16.5rem,62vw)] min-w-0 border-white/25 text-white/90" />
         </div>
 
         <div aria-hidden className="hero-curtain absolute inset-0 z-30 bg-teal" />

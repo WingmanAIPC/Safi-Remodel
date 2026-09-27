@@ -21,7 +21,7 @@ export function About() {
     <section
       id="about"
       aria-labelledby="about-title"
-      className="sheet relative z-10 -mt-[100svh] bg-white text-teal"
+      className="sheet relative z-10 -mt-[100svh] scroll-mt-28 bg-white text-teal"
     >
       <div className="wrap pt-24 pb-28 sm:pt-32 lg:pb-40">
         <div className="grid gap-8 lg:grid-cols-12">

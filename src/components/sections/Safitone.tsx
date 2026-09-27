@@ -66,61 +66,33 @@ export function Safitone() {
       className="relative bg-teal text-white"
       style={pinned ? { height: `calc(100vh + ${distance}px)` } : undefined}
     >
-      <div className={pinned ? "sticky top-0 flex h-screen flex-col justify-center overflow-hidden" : "py-24 sm:py-32"}>
+      <div className={pinned ? "sticky top-0 flex h-screen flex-col justify-center overflow-hidden" : "max-w-full overflow-x-clip py-24 sm:py-32"}>
+        {!pinned && (
+          <div className="wrap">
+            <Intro />
+          </div>
+        )}
         <motion.div
           ref={track}
           style={pinned ? { x } : undefined}
+          data-lenis-prevent={pinned ? undefined : true}
           className={
             pinned
               ? "flex w-max items-center gap-8 px-[var(--gutter)]"
-              : "no-scrollbar flex snap-x snap-mandatory items-stretch gap-5 overflow-x-auto px-[var(--gutter)] pb-4"
+              : "no-scrollbar mt-12 flex w-full min-w-0 snap-x snap-mandatory scroll-px-[var(--gutter)] items-stretch gap-4 overflow-x-auto overscroll-x-contain px-[var(--gutter)] pt-2 pb-8"
           }
         >
-          <div className="flex w-[min(86vw,34rem)] shrink-0 snap-start flex-col justify-center pr-6 lg:w-[38vw] lg:pr-16">
-            <p className="eyebrow text-tangerine" data-reveal>
-              (02) The Safitone collection
-            </p>
-            <SplitText
-              as="h2"
-              id="safitone-title"
-              className="display mt-6 text-[clamp(3rem,6.4vw,7rem)]"
-              text={"Every glass\nhas a *color*."}
-            />
-            <p className="mt-8 max-w-md text-lg leading-relaxed text-white/80" data-reveal>
-              {wineStats.styles} styles, {wineStats.bottles} bottles, {wineStats.countries} countries. Hover a bunch to find
-              its shade, then jump straight to that corner of the bottle list.
-            </p>
-            <p className="eyebrow mt-10 hidden items-center gap-3 text-white/60 lg:flex" data-reveal>
-              Keep scrolling <ArrowRight />
-            </p>
-            <p className="eyebrow mt-8 flex items-center gap-3 text-white/60 lg:hidden">
-              Swipe <ArrowRight />
-            </p>
-          </div>
+          {pinned && (
+            <div className="flex w-[min(86vw,34rem)] shrink-0 flex-col justify-center pr-6 lg:w-[38vw] lg:pr-16">
+              <Intro />
+            </div>
+          )}
 
           {wineStyles.map((style, i) => (
             <Chip key={style.id} style={style} index={i} interactive={desktop && !reduced} />
           ))}
 
-          <div className="flex w-[min(80vw,30rem)] shrink-0 snap-start flex-col justify-center gap-8 lg:w-[34vw] lg:pl-10">
-            <p className="script text-[clamp(4rem,8vw,7.5rem)] leading-[0.8] text-tangerine">salud!</p>
-            <p className="display text-[clamp(2rem,3.4vw,3.4rem)]">
-              {wineStats.bottles} bottles.
-              <br />
-              <em>One neighborhood.</em>
-            </p>
-            <button
-              type="button"
-              className="btn btn-white self-start"
-              onClick={() => showMenu({ tab: "bottles", style: "all" })}
-            >
-              <span className="roll">
-                <span>Open the bottle list</span>
-                <span aria-hidden>Open the bottle list</span>
-              </span>
-              <ArrowRight className="btn-arrow" />
-            </button>
-          </div>
+          <Outro />
         </motion.div>
 
         {pinned && (
@@ -137,6 +109,67 @@ export function Safitone() {
         )}
       </div>
     </section>
+  );
+}
+
+function Intro() {
+  return (
+    <>
+      <p className="eyebrow text-tangerine" data-reveal>
+        (02) The Safitone collection
+      </p>
+      <SplitText
+        as="h2"
+        id="safitone-title"
+        className="display mt-6 max-w-full text-[clamp(2.45rem,11vw,4.25rem)] lg:text-[clamp(3rem,6.4vw,7rem)]"
+        text={"Every glass\nhas a *color*."}
+      />
+      <p className="mt-8 max-w-md text-lg leading-relaxed text-white/80" data-reveal>
+        {wineStats.styles} styles, {wineStats.bottles} bottles, {wineStats.countries} countries. Tap or hover a bunch to
+        find its shade, then jump straight to that corner of the bottle list.
+      </p>
+      <button
+        type="button"
+        className="btn btn-white mt-8 self-start lg:hidden"
+        onClick={() => showMenu({ tab: "bottles", style: "all" })}
+      >
+        <span className="roll">
+          <span>Open the bottle list</span>
+          <span aria-hidden>Open the bottle list</span>
+        </span>
+        <ArrowRight className="btn-arrow" />
+      </button>
+      <p className="eyebrow mt-10 hidden items-center gap-3 text-white/60 lg:flex" data-reveal>
+        Keep scrolling <ArrowRight />
+      </p>
+      <p className="eyebrow mt-8 flex items-center gap-3 text-white/60 lg:hidden">
+        Swipe <ArrowRight />
+      </p>
+    </>
+  );
+}
+
+function Outro() {
+  return (
+    <div className="flex w-[min(80vw,30rem)] shrink-0 snap-start flex-col justify-center gap-8 lg:w-[34vw] lg:pl-10">
+      <p className="script text-[clamp(4rem,8vw,7.5rem)] leading-[0.8] text-tangerine">salud!</p>
+      <p className="display text-[clamp(2rem,3.4vw,3.4rem)]">
+        {wineStats.bottles} bottles.
+        <br />
+        <em>One neighborhood.</em>
+      </p>
+      <button
+        type="button"
+        className="btn btn-white self-start"
+        onClick={() => showMenu({ tab: "bottles", style: "all" })}
+      >
+        <span className="roll">
+          <span>Open the bottle list</span>
+          <span aria-hidden>Open the bottle list</span>
+        </span>
+        <ArrowRight className="btn-arrow" />
+      </button>
+    </div>
   );
 }
 
@@ -165,40 +198,35 @@ function Chip({ style, index, interactive }: { style: StyleInfo; index: number; 
     cx.set(((event.clientX - rect.left) / rect.width) * 100);
     cy.set(((event.clientY - rect.top) / rect.height) * 100);
   };
+  const [lit, setLit] = useState(false);
+  const showColor = !interactive && lit;
+
   const onLeave = () => {
     cx.set(50);
     cy.set(46);
   };
 
-  return (
-    <article
-      className="group relative flex w-[min(78vw,24rem)] shrink-0 snap-center flex-col rounded-[6px] bg-white text-teal shadow-[0_40px_80px_-40px_rgb(0_0_0/0.6)] lg:w-[min(27vw,26rem)]"
-      data-reveal
-      style={{ "--delay": `${index * 80}ms` } as CSSProperties}
-      aria-label={`${style.label}: ${style.grape}`}
-    >
-      <div
-        className="relative aspect-square overflow-hidden rounded-t-[6px]"
-        onPointerMove={onMove}
-        onPointerLeave={onLeave}
-        data-cursor={interactive ? "Find the color" : undefined}
-      >
-        <Image
-          src={style.image}
-          alt={`A bunch of ${style.grape} grapes`}
-          fill
-          sizes="(min-width: 1024px) 27vw, 78vw"
-          className="object-cover grayscale-[1] contrast-[1.08] transition-transform duration-[1.4s] ease-[var(--ease-out-expo)] group-hover:scale-[1.03]"
-        />
+  const media = (
+    <>
+      <Image
+        src={style.image}
+        alt={showColor ? `A bunch of ${style.grape} grapes in color` : `A bunch of ${style.grape} grapes`}
+        fill
+        sizes="(min-width: 1024px) 27vw, 82vw"
+        className={`object-cover contrast-[1.08] transition-transform duration-[1.4s] ease-[var(--ease-out-expo)] [@media(hover:hover)]:group-hover:scale-[1.03] ${showColor ? "" : "grayscale-[1]"}`}
+      />
+      {!showColor && (
         <motion.div className="absolute inset-0" style={{ clipPath: clip }} aria-hidden>
           <Image
             src={style.image}
             alt=""
             fill
-            sizes="(min-width: 1024px) 27vw, 78vw"
-            className="object-cover transition-transform duration-[1.4s] ease-[var(--ease-out-expo)] group-hover:scale-[1.03]"
+            sizes="(min-width: 1024px) 27vw, 82vw"
+            className="object-cover transition-transform duration-[1.4s] ease-[var(--ease-out-expo)] [@media(hover:hover)]:group-hover:scale-[1.03]"
           />
         </motion.div>
+      )}
+      {!showColor && (
         <motion.div
           aria-hidden
           className="pointer-events-none absolute border border-teal/60"
@@ -208,7 +236,45 @@ function Chip({ style, index, interactive }: { style: StyleInfo; index: number; 
             {CODES[style.id]} · {style.grape}
           </span>
         </motion.div>
-      </div>
+      )}
+      {showColor && (
+        <span className="absolute bottom-3 left-3 bg-white px-1.5 py-1 font-mono text-[0.55rem] tracking-[0.12em] whitespace-nowrap text-teal uppercase">
+          {CODES[style.id]} · {style.grape}
+        </span>
+      )}
+    </>
+  );
+
+  return (
+    <article
+      className="group relative flex w-[min(82vw,24rem)] shrink-0 snap-start flex-col rounded-[6px] bg-white text-teal shadow-[0_40px_80px_-40px_rgb(0_0_0/0.6)] lg:w-[min(27vw,26rem)]"
+      data-reveal
+      style={{ "--delay": `${index * 80}ms` } as CSSProperties}
+      aria-label={`${style.label}: ${style.grape}`}
+    >
+      {interactive ? (
+        <div
+          className="relative aspect-square overflow-hidden rounded-t-[6px]"
+          onPointerMove={onMove}
+          onPointerLeave={onLeave}
+          data-cursor="Find the color"
+        >
+          {media}
+        </div>
+      ) : (
+        <button
+          type="button"
+          className="relative block aspect-square w-full overflow-hidden rounded-t-[6px] text-left"
+          aria-pressed={lit}
+          aria-label={lit ? `Hide the ${style.grape} shade` : `Show the ${style.grape} shade`}
+          onClick={() => setLit((value) => !value)}
+        >
+          {media}
+          <span className="pointer-events-none absolute top-3 left-3 z-10 rounded-full bg-teal px-2.5 py-1 font-mono text-[0.62rem] tracking-[0.14em] text-white uppercase lg:hidden">
+            {lit ? "In color" : "Tap"}
+          </span>
+        </button>
+      )}
 
       <div className="flex flex-1 flex-col border-t border-teal/10 p-5 sm:p-6">
         <div className="flex items-baseline justify-between">
@@ -228,7 +294,7 @@ function Chip({ style, index, interactive }: { style: StyleInfo; index: number; 
         <button
           type="button"
           onClick={() => showMenu({ tab: "bottles", style: style.id })}
-          className="eyebrow mt-auto flex items-center justify-between gap-3 border-t border-teal/15 pt-4 text-left transition-colors hover:text-tangerine"
+          className="eyebrow mt-auto flex min-h-11 items-center justify-between gap-3 border-t border-teal/15 pt-4 text-left transition-colors hover:text-tangerine"
         >
           See the {PLURAL[style.id]}
           <ArrowRight />

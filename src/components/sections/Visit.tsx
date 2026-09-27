@@ -22,7 +22,7 @@ const STREETS = [
 
 export function Visit() {
   return (
-    <section id="visit" aria-labelledby="visit-title" className="relative overflow-hidden bg-teal text-white">
+    <section id="visit" aria-labelledby="visit-title" className="relative scroll-mt-28 overflow-hidden bg-teal text-white">
       <div className="wrap py-24 sm:py-36">
         <div className="grid gap-16 lg:grid-cols-12 lg:gap-10">
           <div className="lg:col-span-5">
