@@ -9,7 +9,7 @@ import { site } from "@/lib/site";
 
 export function GiftCards() {
   return (
-    <section id="gift-cards" aria-labelledby="gift-title" className="relative overflow-hidden bg-white text-teal">
+    <section id="gift-cards" aria-labelledby="gift-title" className="relative scroll-mt-28 overflow-hidden bg-white text-teal">
       <div className="wrap grid items-center gap-20 py-24 sm:py-36 lg:grid-cols-12 lg:gap-10">
         <div className="lg:col-span-6">
           <TiltCard />

@@ -26,10 +26,10 @@ export function OpenStatus({ className = "", variant = "pill" }: OpenStatusProps
 
   return (
     <span
-      className={`${variant === "pill" ? "inline-flex items-center gap-2.5 rounded-full border border-current/30 px-3.5 py-2" : "inline-flex items-center gap-2"} eyebrow ${className}`}
+      className={`${variant === "pill" ? "inline-flex max-w-full items-center gap-2.5 rounded-full border border-current/30 px-3.5 py-2" : "inline-flex max-w-full items-center gap-2"} eyebrow ${className}`}
       aria-live="polite"
     >
-      <span className="relative flex size-2">
+      <span className="relative flex size-2 shrink-0">
         {status?.isOpen && (
           <span className="absolute inline-flex size-full animate-ping rounded-full bg-tangerine opacity-75" />
         )}
@@ -37,7 +37,7 @@ export function OpenStatus({ className = "", variant = "pill" }: OpenStatusProps
           className={`relative inline-flex size-2 rounded-full ${status?.isOpen ? "bg-tangerine" : "border border-current"}`}
         />
       </span>
-      <span suppressHydrationWarning>{text}</span>
+      <span className="min-w-0 truncate" suppressHydrationWarning>{text}</span>
     </span>
   );
 }
